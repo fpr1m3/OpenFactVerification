@@ -1,3 +1,4 @@
+import json
 from factcheck.utils.logger import CustomLogger
 
 logger = CustomLogger(__name__).getlog()
@@ -46,7 +47,9 @@ class QueryGenerator:
 
             for _response, _index in zip(_response_list, _indices):
                 try:
-                    _questions = eval(_response)["Questions"]
+                    if _response.startswith("```json"):
+                        _response = _response[7:-4]
+                    _questions = json.loads(_response)["Questions"]
                     generated_questions[_index] = _questions
                 except:  # noqa: E722
                     logger.info(f"Warning: LLM response parse fail, retry {attempts}.")

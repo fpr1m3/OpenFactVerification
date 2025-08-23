@@ -1,6 +1,7 @@
 import sys
 import time
 import json
+import argparse
 from tqdm import tqdm
 
 sys.path.append("..")
@@ -12,12 +13,14 @@ red = "\033[91m"
 reset = "\033[0m"
 
 
-def minimal_test(lang="en"):
+def minimal_test(lang="en", model_name="gpt-4o"):
     # Initialize the FactCheck class
     prompt = "chatgpt_prompt"
     if lang == "zh":
         prompt = "chatgpt_prompt_zh"
-    factcheck = FactCheck(prompt=prompt)
+    if model_name == "gemini-pro":
+        model_name = "models/gemini-1.5-pro-latest"
+    factcheck = FactCheck(default_model=model_name, prompt=prompt)
 
     def atom_test(instance):
         response = instance["response"]
@@ -55,4 +58,8 @@ def minimal_test(lang="en"):
 
 
 if __name__ == "__main__":
-    minimal_test()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", type=str, default="en", help="Language of the test data")
+    parser.add_argument("--model_name", type=str, default="gpt-4o", help="Name of the model to test")
+    args = parser.parse_args()
+    minimal_test(lang=args.lang, model_name=args.model_name)

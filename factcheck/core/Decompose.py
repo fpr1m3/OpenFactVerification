@@ -1,5 +1,6 @@
 from factcheck.utils.logger import CustomLogger
 import nltk
+import json
 
 logger = CustomLogger(__name__).getlog()
 
@@ -54,7 +55,9 @@ class Decompose:
                 seed=42 + i,
             )
             try:
-                claims = eval(response)["claims"]
+                if response.startswith("```json"):
+                    response = response[7:-4]
+                claims = json.loads(response)["claims"]
                 if isinstance(claims, list) and len(claims) > 0:
                     break
             except Exception as e:
@@ -123,7 +126,9 @@ class Decompose:
                 seed=42 + i,
             )
             try:
-                claim2doc = eval(response)
+                if response.startswith("```json"):
+                    response = response[7:-4]
+                claim2doc = json.loads(response)
                 assert len(claim2doc) == len(claims)
                 claim2doc_detail, flag = restore(claim2doc)
                 if flag:

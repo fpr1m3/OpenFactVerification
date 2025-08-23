@@ -69,6 +69,8 @@ class ClaimVerify:
             _response_list = self.llm_client.multi_call(_message_list)
             for _response, _index in zip(_response_list, _indices):
                 try:
+                    if _response.startswith("```json"):
+                        _response = _response[7:-4]
                     _response_json = json.loads(_response)
                     assert all(k in _response_json for k in ["reasoning", "relationship"])
                     factual_results[_index] = _response_json

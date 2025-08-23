@@ -1,3 +1,4 @@
+import json
 from factcheck.utils.logger import CustomLogger
 
 logger = CustomLogger(__name__).getlog()
@@ -36,7 +37,9 @@ class Checkworthy:
         for i in range(num_retries):
             response = self.llm_client.call(messages, num_retries=1, seed=42 + i)
             try:
-                claim2checkworthy = eval(response)
+                if response.startswith("```json"):
+                    response = response[7:-4]
+                claim2checkworthy = json.loads(response)
                 valid_answer = list(
                     filter(
                         lambda x: x[1].startswith("Yes") or x[1].startswith("No"),
