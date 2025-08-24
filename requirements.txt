@@ -9,4 +9,5 @@ opencv-python
 pandas
 playwright
 playwright_stealth
+google-genai
 tiktoken
